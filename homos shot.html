@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>HOMOS Shot - مباريات اليوم</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      direction: rtl;
+      text-align: center;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0077ff;
+      color: white;
+      padding: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .search-box {
+      margin: 20px auto;
+      text-align: center;
+    }
+    input {
+      width: 80%;
+      max-width: 400px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    #matches {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px;
+    }
+    .card {
+      background: #fff;
+      margin: 10px;
+      padding: 15px;
+      width: 300px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.03); }
+    .league {
+      font-weight: bold;
+      color: #0077ff;
+      margin-bottom: 8px;
+    }
+    .match {
+      font-size: 18px;
+      margin: 8px 0;
+      color: #333;
+    }
+    .time {
+      font-size: 14px;
+      color: #666;
+    }
+    .score {
+      margin-top: 8px;
+      font-weight: bold;
+      color: #d90429;
+    }
+  </style>
+</head>
+<body>
+  <header>⚽ HOMOS Shot - مباريات اليوم</header>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="🔍 ابحث عن فريق أو دوري...">
+  </div>
+
+  <div id="matches">⏳ جارٍ تحميل المباريات...</div>
+
+  <script src="script.js"></script>
+
+<script type="text/javascript" id="dcoder_script">let allMatches = [];
+
+function getTodayMatches() {
+  const matchesDiv = document.getElementById("matches");
+  matchesDiv.innerHTML = "⏳ جارٍ جلب مباريات اليوم...";
+
+  const today = new Date().toISOString().split("T")[0];
+
+  fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${today}&s=Soccer`)
+    .then(response => response.json())
+    .then(data => {
+      matchesDiv.innerHTML = "";
+      allMatches = data.events || [];
+
+      if (!allMatches.length) {
+        matchesDiv.innerHTML = "⚠️ لا توجد مباريات اليوم.";
+        return;
+      }
+
+      renderMatches(allMatches);
+    })
+    .catch(error => {
+      console.error(error);
+      matchesDiv.innerHTML = "❌ حدث خطأ أثناء جلب المباريات.";
+    });
+}
+
+function renderMatches(matches) {
+  const matchesDiv = document.getElementById("matches");
+  matchesDiv.innerHTML = "";
+
+  matches.forEach(match => {
+    const card = `
+      <div class="card">
+        <div class="league">🏆 ${match.strLeague}</div>
+        <div class="match">${match.strHomeTeam} ⚔️ ${match.strAwayTeam}</div>
+        <div class="time">🕒 ${match.strTime} | 🗓️ ${match.dateEvent}</div>
+        ${match.intHomeScore !== null ? `<div class="score">🔢 ${match.intHomeScore} - ${match.intAwayScore}</div>` : ""}
+      </div>
+    `;
+    matchesDiv.innerHTML += card;
+  });
+}
+
+// 🔍 البحث
+document.getElementById("search").addEventListener("input", function() {
+  const keyword = this.value.toLowerCase();
+  const filtered = allMatches.filter(match =>
+    match.strLeague.toLowerCase().includes(keyword) ||
+    match.strHomeTeam.toLowerCase().includes(keyword) ||
+    match.strAwayTeam.toLowerCase().includes(keyword)
+  );
+  renderMatches(filtered);
+});
+
+// تحميل المباريات عند فتح الصفحة
+getTodayMatches();</script></body></html>
